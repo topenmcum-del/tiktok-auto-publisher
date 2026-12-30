@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | {{ app_name }}{% endblock %}
+{% block robots %}noindex{% endblock %}
+{% block content %}
+{% set labels = {'scheduled': 'Scheduled', 'publishing': 'Sending to TikTok', 'processing': 'Processing on TikTok', 'published': 'Published', 'drafted': 'Sent to TikTok drafts', 'failed': 'Failed', 'cancelled': 'Cancelled'} %}
+<section class="container doc doc-wide">
+  <div class="row-between">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="meta">Logged in as <strong>{{ user.display_name or 'TikTok user' }}</strong></p>
+    </div>
+    <a class="btn btn-primary" href="/compose">New post</a>
+  </div>
+
+  {% if not settings.tiktok_audited %}
+  <p class="notice">This app is pending TikTok's audit. Until then TikTok only allows direct posts with the "Only me" privacy level.</p>
+  {% endif %}
+
+  {% if posts %}
+  <div class="table-wrap">
+    <table class="posts">
+      <thead><tr><th>Caption</th><th>Type</th><th>Send time</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for p in posts %}
+        <tr>
+          <td class="caption-cell">{{ (p.caption[:90] ~ ('…' if p.caption|length > 90 else '')) if p.caption else (p.original_filename or '(no caption)') }}</td>
+          <td>{{ 'Direct post' if p.mode == 'direct' else 'Draft' }}</td>
+          <td><time class="local-time" datetime="{{ p.scheduled_at.isoformat() }}">{{ p.scheduled_at.strftime('%Y-%m-%d %H:%M') }} UTC</time></td>
+          <td>
+            <span class="status status-{{ p.status }}">{{ labels.get(p.status, p.status) }}</span>
+            {% if p.fail_reason %}<p class="hint">{{ p.fail_reason }}</p>{% endif %}
+            {% if p.status in ('processing', 'published') and p.mode == 'direct' %}<p class="hint">TikTok may need a few minutes before the video shows on your profile.</p>{% endif %}
+          </td>
+          <td>
+            {% if p.status == 'scheduled' %}
+            <form method="post" action="/posts/{{ p.id }}/cancel" class="inline-form">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <button type="submit" class="btn btn-ghost btn-small">Cancel</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="notice">No posts yet. Create your first one with "New post".</p>
+  {% endif %}
+
+  <div class="danger-zone">
+    <h2>Disconnect and delete my data</h2>
+    <p>This revokes the app's access to your TikTok account and permanently deletes your profile data, saved tokens, post records and any videos still stored here.</p>
+    <form method="post" action="/account/delete">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="choice"><input type="checkbox" name="confirm" value="yes"> I understand this cannot be undone.</label>
+      <button type="submit" class="btn btn-danger btn-small">Delete my data</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
