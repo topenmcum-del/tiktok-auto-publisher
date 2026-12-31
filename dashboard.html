@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% from "_macros.html" import post_card with context %}
+{% block title %}Queue | {{ app_name }}{% endblock %}
+{% block page_title %}Queue{% endblock %}
+{% block topbar_actions %}<a class="btn btn-primary btn-small" href="/compose">New post</a>{% endblock %}
+{% block content %}
+<div class="tabs" role="tablist">
+  <a href="/dashboard" class="active" aria-current="page">Queue</a>
+  <a href="/calendar">Calendar</a>
+  <a href="/history">History</a>
+</div>
+
+{% if posts %}
+<div class="post-list">
+  {% for p in posts %}{{ post_card(p, allow_cancel=True) }}{% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <h2>Your queue is empty</h2>
+  <p>Upload a video and publish it now or schedule it for later.</p>
+  <a class="btn btn-primary" href="/compose">Create your first post</a>
+</div>
+{% endif %}
+{% endblock %}
