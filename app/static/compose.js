@@ -25,7 +25,8 @@
   var organic = $('brand_organic'), branded = $('brand_content');
   var declaration = $('declaration'), consent = $('consent');
   var submitBtn = $('submitBtn'), errorBox = $('clientError');
-  var scheduled = $('scheduled_local');
+  var scheduled = $('scheduled_local'), scheduleRow = $('scheduleRow');
+  var phoneEmpty = $('phoneEmpty'), phoneCaption = $('phoneCaption'), modeNote = $('modeNote');
   var videoDuration = null;
 
   function mode() { return form.querySelector('input[name="mode"]:checked').value; }
@@ -76,6 +77,7 @@
     var direct = mode() === 'direct';
     directBox.hidden = !direct;
     submitBtn.textContent = direct ? 'Post to TikTok' : 'Send to TikTok drafts';
+    modeNote.textContent = direct ? '' : 'The video will appear in your TikTok drafts and you finish posting in the TikTok app.';
     checkDuration();
   }
 
@@ -143,18 +145,24 @@
   fileInput.addEventListener('change', function () {
     videoDuration = null;
     var f = fileInput.files && fileInput.files[0];
-    if (!f) { preview.hidden = true; preview.removeAttribute('src'); checkDuration(); return; }
+    if (!f) { preview.hidden = true; preview.removeAttribute('src'); phoneEmpty.hidden = false; checkDuration(); return; }
     if (preview.src) URL.revokeObjectURL(preview.src);
     preview.src = URL.createObjectURL(f);
     preview.hidden = false;
+    phoneEmpty.hidden = true;
     preview.onloadedmetadata = function () {
       if (isFinite(preview.duration)) videoDuration = preview.duration;
       checkDuration();
     };
   });
 
-  caption.addEventListener('input', function () { captionCount.textContent = String(caption.value.length); });
-  captionCount.textContent = String(caption.value.length);
+  function updateCaption() {
+    captionCount.textContent = String(caption.value.length);
+    phoneCaption.textContent = caption.value;
+  }
+  caption.addEventListener('input', updateCaption);
+  updateCaption();
+  if (data.username) $('phoneUser').textContent = '@' + data.username;
 
   commercial.addEventListener('change', updateCommercial);
   organic.addEventListener('change', updateCommercial);
@@ -187,6 +195,23 @@
   updatePrivacyNote();
   updateCommercial();
   updateMode();
+
+  // ----- розклад -----
+  function updateWhen() {
+    scheduleRow.hidden = when() !== 'later';
+  }
+  Array.prototype.forEach.call(form.querySelectorAll('input[name="when"]'), function (r) {
+    r.addEventListener('change', updateWhen);
+  });
+
+  // Перехід із календаря: /compose?date=YYYY-MM-DD
+  (function applyDateParam() {
+    var m = /^(\d{4}-\d{2}-\d{2})$/.exec(new URLSearchParams(window.location.search).get('date') || '');
+    if (!m || scheduled.value) return;
+    form.querySelector('input[name="when"][value="later"]').checked = true;
+    scheduled.value = m[1] + 'T12:00';
+  })();
+  updateWhen();
 
   // ----- перевірка перед відправкою -----
   form.addEventListener('submit', function (e) {

@@ -202,9 +202,31 @@ def create_app(settings: Settings | None = None, tiktok: TikTokClient | None = N
     @app.get("/dashboard", response_class=HTMLResponse)
     def dashboard(request: Request, s=Depends(get_db)):
         user = require_user(request, s)
-        posts = list(s.scalars(select(Post).where(Post.user_id == user.id)
+        posts = list(s.scalars(select(Post).where(Post.user_id == user.id, Post.status.in_(ACTIVE_STATUSES))
+                               .order_by(Post.scheduled_at.asc()).limit(200)))
+        return render(request, "dashboard.html", user=user, posts=posts, section="queue")
+
+    @app.get("/history", response_class=HTMLResponse)
+    def history(request: Request, s=Depends(get_db)):
+        user = require_user(request, s)
+        posts = list(s.scalars(select(Post).where(Post.user_id == user.id, Post.status.not_in(ACTIVE_STATUSES))
                                .order_by(Post.scheduled_at.desc()).limit(100)))
-        return render(request, "dashboard.html", user=user, posts=posts)
+        return render(request, "history.html", user=user, posts=posts, section="history")
+
+    @app.get("/calendar", response_class=HTMLResponse)
+    def calendar(request: Request, s=Depends(get_db)):
+        user = require_user(request, s)
+        posts = s.scalars(select(Post).where(Post.user_id == user.id)
+                          .order_by(Post.scheduled_at.desc()).limit(300))
+        data = [{"id": p.id, "at": p.scheduled_at.isoformat(), "status": p.status,
+                 "caption": (p.caption or "")[:80], "file": p.original_filename}
+                for p in posts]
+        return render(request, "calendar.html", user=user, posts_json=data, section="calendar")
+
+    @app.get("/settings", response_class=HTMLResponse)
+    def account_settings(request: Request, s=Depends(get_db)):
+        user = require_user(request, s)
+        return render(request, "settings.html", user=user, section="settings")
 
     @app.post("/posts/{post_id}/cancel")
     def cancel_post(post_id: str, request: Request, csrf: str = Form(""), s=Depends(get_db)):
@@ -230,7 +252,7 @@ def create_app(settings: Settings | None = None, tiktok: TikTokClient | None = N
         user = require_user(request, s)
         if confirm != "yes":
             flash(request, "Please tick the confirmation box to delete your data.", "error")
-            return RedirectResponse("/dashboard", status_code=303)
+            return RedirectResponse("/settings", status_code=303)
         try:
             token = crypto.decrypt(user.access_token_enc)
             if token:
@@ -256,7 +278,7 @@ def create_app(settings: Settings | None = None, tiktok: TikTokClient | None = N
             return None, exc.friendly
 
     def _compose_page(request, s, user, creator, creator_error, prefill=None, error=None, status_code=200):
-        return render(request, "compose.html", status_code=status_code, user=user, creator=creator,
+        return render(request, "compose.html", status_code=status_code, user=user, creator=creator, section="queue",
                       creator_data=asdict(creator) if creator else None,
                       creator_error=creator_error, prefill=prefill or {}, error=error,
                       has_publish="video.publish" in (user.scopes or ""),

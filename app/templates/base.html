@@ -6,7 +6,7 @@
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}Upload, schedule and publish videos to TikTok using the official TikTok Content Posting API.{% endblock %}">
   <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236d5efc'/%3E%3Cpath d='M24 18l22 14-22 14z' fill='white'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f55ff'/%3E%3Cpath d='M24 18l22 14-22 14z' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -24,15 +24,11 @@
       </button>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation">
         <a href="/"{% if path == '/' %} class="active" aria-current="page"{% endif %}>Home</a>
-        {% if user %}<a href="/dashboard"{% if path == '/dashboard' %} class="active" aria-current="page"{% endif %}>Dashboard</a>{% endif %}
         <a href="/privacy"{% if path == '/privacy' %} class="active" aria-current="page"{% endif %}>Privacy Policy</a>
         <a href="/terms"{% if path == '/terms' %} class="active" aria-current="page"{% endif %}>Terms of Service</a>
         <a href="/contact"{% if path == '/contact' %} class="active" aria-current="page"{% endif %}>Contact</a>
         {% if user %}
-        <form method="post" action="/logout">
-          <input type="hidden" name="csrf" value="{{ csrf }}">
-          <button type="submit" class="btn btn-ghost btn-small">Log out</button>
-        </form>
+        <a href="/dashboard" class="btn btn-primary btn-small">Open dashboard</a>
         {% else %}
         <a href="/auth/tiktok/login" class="btn btn-primary btn-small">Log in with TikTok</a>
         {% endif %}
@@ -42,7 +38,7 @@
 
   <main>
     {% if flash %}
-    <div class="container"><div class="flash flash-{{ flash.level }}" role="status">{{ flash.message }}</div></div>
+    <div class="container"><div class="flash flash-{{ flash.level }} public-flash" role="status">{{ flash.message }}</div></div>
     {% endif %}
     {% block content %}{% endblock %}
   </main>

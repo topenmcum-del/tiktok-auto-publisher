@@ -1,93 +1,118 @@
-{% extends "base.html" %}
+{% extends "app_base.html" %}
 {% block title %}New post | {{ app_name }}{% endblock %}
-{% block robots %}noindex{% endblock %}
+{% block page_title %}New post{% endblock %}
 {% block content %}
-<section class="container doc doc-wide">
-  <h1>New post</h1>
+{% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+{% if creator_error %}<div class="flash flash-error" role="alert">Could not load your TikTok posting settings: {{ creator_error }} You can still send a video to your drafts, or <a href="/auth/tiktok/login">log in again</a>.</div>{% endif %}
+<noscript><div class="flash flash-error">JavaScript is required on this page.</div></noscript>
 
-  {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
-  {% if creator_error %}<div class="flash flash-error" role="alert">Could not load your TikTok posting settings: {{ creator_error }} You can still send a video to your drafts, or <a href="/auth/tiktok/login">log in again</a>.</div>{% endif %}
-  {% if not settings.tiktok_audited %}
-  <p class="notice">This app is pending TikTok's audit. Until it is approved, TikTok only allows direct posts with the "Only me" privacy level.</p>
-  {% endif %}
-  <noscript><div class="flash flash-error">JavaScript is required on this page.</div></noscript>
+<div class="account-chip">
+  {% if creator and creator.avatar_url %}<img class="avatar" src="{{ creator.avatar_url }}" alt="" width="30" height="30" referrerpolicy="no-referrer" data-initial="{{ (user.display_name or 'T')[:1]|upper }}">
+  {% elif user.avatar_url %}<img class="avatar" src="{{ user.avatar_url }}" alt="" width="30" height="30" referrerpolicy="no-referrer" data-initial="{{ (user.display_name or 'T')[:1]|upper }}">
+  {% else %}<span class="avatar avatar-fallback" aria-hidden="true">{{ (user.display_name or 'T')[:1]|upper }}</span>{% endif %}
+  <span>Posting to {{ (creator.nickname or creator.username) if creator else (user.display_name or 'your TikTok account') }}</span>
+  {% if creator and creator.username %}<span class="hint">@{{ creator.username }}</span>{% endif %}
+</div>
 
-  {% if creator %}
-  <div class="creator-card">
-    {% if creator.avatar_url %}<img src="{{ creator.avatar_url }}" alt="" width="48" height="48">{% endif %}
-    <div>Posting to <strong>{{ creator.nickname or creator.username }}</strong>{% if creator.username %} <span class="hint">@{{ creator.username }}</span>{% endif %}</div>
-  </div>
-  {% endif %}
-
-  <form id="composeForm" class="form-card" method="post" action="/compose" enctype="multipart/form-data" novalidate>
+<div class="composer-grid">
+  <form id="composeForm" method="post" action="/compose" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="tz" id="tz" value="UTC">
-    <script type="application/json" id="compose-data">{{ {"creator": creator_data, "prefill": prefill, "audited": settings.tiktok_audited} | tojson }}</script>
+    <script type="application/json" id="compose-data">{{ {"creator": creator_data, "prefill": prefill, "audited": settings.tiktok_audited, "username": (creator.username if creator else '')} | tojson }}</script>
 
     <p id="clientError" class="error-text" role="alert" hidden></p>
 
-    <div class="field">
-      <label for="video">Video (MP4 or MOV, up to {{ max_upload_mb }} MB)</label>
-      <input type="file" id="video" name="video" accept="video/mp4,video/quicktime,.mp4,.mov" required>
-      <video id="preview" class="preview" controls playsinline hidden></video>
-      <p id="videoInfo" class="hint"></p>
-    </div>
-
-    <div class="field">
-      <label for="caption">Caption</label>
-      <textarea id="caption" name="caption" rows="4" maxlength="2200">{{ prefill.get('caption', '') }}</textarea>
-      <p class="hint"><span id="captionCount">0</span> / 2200. Hashtags and mentions are welcome.</p>
-    </div>
-
-    <fieldset class="field">
-      <legend>How should it be posted?</legend>
-      <label class="choice"><input type="radio" name="mode" value="direct" checked> <span>Publish directly to my TikTok profile</span></label>
-      <label class="choice"><input type="radio" name="mode" value="draft"> <span>Send to my TikTok drafts. I will finish posting in the TikTok app.</span></label>
-    </fieldset>
-
-    <div id="directOptions">
+    <section class="panel">
+      <h2>Video</h2>
       <div class="field">
-        <label for="privacy">Who can view this video</label>
-        <select id="privacy" name="privacy_level">
-          <option value="">Select a privacy level</option>
-        </select>
-        <p id="privacyNote" class="hint"></p>
+        <label for="video">MP4 or MOV, up to {{ max_upload_mb }} MB</label>
+        <input type="file" id="video" name="video" accept="video/mp4,video/quicktime,.mp4,.mov" required>
+        <p id="videoInfo" class="hint"></p>
       </div>
+      <div class="field">
+        <label for="caption">Caption</label>
+        <textarea id="caption" name="caption" rows="4" maxlength="2200" placeholder="Write a caption. Hashtags and mentions are welcome.">{{ prefill.get('caption', '') }}</textarea>
+        <p class="hint"><span id="captionCount">0</span> / 2200</p>
+      </div>
+    </section>
 
+    <section class="panel">
+      <h2>Post settings</h2>
       <fieldset class="field">
-        <legend>Allow others to</legend>
-        <label class="choice" id="rowComment"><input type="checkbox" id="allow_comment" name="allow_comment" value="1"> <span>Comment</span></label>
-        <label class="choice" id="rowDuet"><input type="checkbox" id="allow_duet" name="allow_duet" value="1"> <span>Duet</span></label>
-        <label class="choice" id="rowStitch"><input type="checkbox" id="allow_stitch" name="allow_stitch" value="1"> <span>Stitch</span></label>
-        <p id="interactionNote" class="hint"></p>
-      </fieldset>
-
-      <fieldset class="field">
-        <legend>Commercial content disclosure</legend>
-        <label class="choice"><input type="checkbox" id="commercial" name="commercial" value="1"> <span>Disclose video content<br><span class="hint">Turn this on to indicate that the video promotes yourself, a brand, product or service.</span></span></label>
-        <div id="commercialOptions" class="sub-options" hidden>
-          <label class="choice"><input type="checkbox" id="brand_organic" name="brand_organic" value="1"> <span>Your brand<br><span class="hint">You are promoting yourself or your own business.</span></span></label>
-          <label class="choice"><input type="checkbox" id="brand_content" name="brand_content" value="1"> <span>Branded content<br><span class="hint">You are promoting another brand or a third party.</span></span></label>
-          <p id="commercialNote" class="hint"></p>
+        <legend>How should it be posted?</legend>
+        <div class="segmented" role="radiogroup" aria-label="Posting mode">
+          <label class="seg"><input type="radio" name="mode" value="direct" checked><span>Publish to my profile</span></label>
+          <label class="seg"><input type="radio" name="mode" value="draft"><span>Send to TikTok drafts</span></label>
         </div>
+        <p class="hint" id="modeNote"></p>
       </fieldset>
 
-      <div class="field">
-        <p id="declaration" class="hint"></p>
-        <label class="choice"><input type="checkbox" id="consent" name="consent" value="1"> <span>I have read and agree to the declaration above, and I consent to this video being sent to TikTok.</span></label>
+      <div id="directOptions">
+        <div class="field">
+          <label for="privacy">Who can view this video</label>
+          <select id="privacy" name="privacy_level">
+            <option value="">Select a privacy level</option>
+          </select>
+          <p id="privacyNote" class="hint"></p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Allow others to</legend>
+          <label class="choice" id="rowComment"><input type="checkbox" id="allow_comment" name="allow_comment" value="1"> <span>Comment</span></label>
+          <label class="choice" id="rowDuet"><input type="checkbox" id="allow_duet" name="allow_duet" value="1"> <span>Duet</span></label>
+          <label class="choice" id="rowStitch"><input type="checkbox" id="allow_stitch" name="allow_stitch" value="1"> <span>Stitch</span></label>
+          <p id="interactionNote" class="hint"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Commercial content disclosure</legend>
+          <label class="choice"><input type="checkbox" id="commercial" name="commercial" value="1"> <span>Disclose video content<br><span class="hint">Turn this on to indicate that the video promotes yourself, a brand, product or service.</span></span></label>
+          <div id="commercialOptions" class="sub-options" hidden>
+            <label class="choice"><input type="checkbox" id="brand_organic" name="brand_organic" value="1"> <span>Your brand<br><span class="hint">You are promoting yourself or your own business.</span></span></label>
+            <label class="choice"><input type="checkbox" id="brand_content" name="brand_content" value="1"> <span>Branded content<br><span class="hint">You are promoting another brand or a third party.</span></span></label>
+            <p id="commercialNote" class="hint"></p>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <p id="declaration" class="hint"></p>
+          <label class="choice"><input type="checkbox" id="consent" name="consent" value="1"> <span>I have read and agree to the declaration above, and I consent to this video being sent to TikTok.</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>When</h2>
+      <div class="segmented" role="radiogroup" aria-label="Publishing time">
+        <label class="seg"><input type="radio" name="when" value="now" checked><span>As soon as possible</span></label>
+        <label class="seg"><input type="radio" name="when" value="later"><span>Schedule</span></label>
+      </div>
+      <div class="schedule-row" id="scheduleRow" hidden>
+        <label class="hint" for="scheduled_local">Date and time</label>
+        <div class="field"><input type="datetime-local" id="scheduled_local" name="scheduled_local"></div>
+      </div>
+      <p class="hint">Times use your browser's time zone (<span id="tzLabel">UTC</span>). You can schedule up to {{ max_days }} days ahead.</p>
+    </section>
+
+    <div class="submit-bar">
+      <button type="submit" class="btn btn-primary" id="submitBtn">Post to TikTok</button>
+      <p class="hint">After you submit, TikTok processes the video. It can take a few minutes before it appears on your profile.</p>
+    </div>
+  </form>
+
+  <aside class="preview-col" aria-label="Preview">
+    <div class="phone">
+      <div class="phone-screen">
+        <video id="preview" controls playsinline hidden></video>
+        <div class="phone-empty" id="phoneEmpty">Choose a video to see a preview</div>
+        <div class="phone-overlay">
+          <p class="phone-user" id="phoneUser">@{{ creator.username if creator and creator.username else 'your_account' }}</p>
+          <p class="phone-caption" id="phoneCaption"></p>
+        </div>
       </div>
     </div>
-
-    <fieldset class="field">
-      <legend>When?</legend>
-      <label class="choice"><input type="radio" name="when" value="now" checked> <span>As soon as possible</span></label>
-      <label class="choice"><input type="radio" name="when" value="later"> <span>Schedule for <input type="datetime-local" id="scheduled_local" name="scheduled_local"></span></label>
-      <p class="hint">Times use your browser's time zone (<span id="tzLabel">UTC</span>). You can schedule up to {{ max_days }} days ahead.</p>
-    </fieldset>
-
-    <button type="submit" class="btn btn-primary" id="submitBtn">Post to TikTok</button>
-    <p class="hint">After you submit, TikTok processes the video. It can take a few minutes before it appears on your profile.</p>
-  </form>
-</section>
+    <p class="hint preview-note">Approximate preview. TikTok's own layout may differ.</p>
+  </aside>
+</div>
 {% endblock %}
 {% block scripts %}<script src="/static/compose.js"></script>{% endblock %}
