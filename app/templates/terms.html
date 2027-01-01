@@ -4,12 +4,12 @@
 {% block content %}
 <section class="container doc">
   <h1>Terms of Service</h1>
-  <p class="meta">Last updated: December 30, 2026</p>
+  <p class="meta">Last updated: December 31, 2026</p>
 
   <p>By accessing or using <strong>{{ app_name }}</strong> ("the Service"), you agree to these Terms of Service. If you do not agree, please do not use the Service.</p>
 
   <h2>1. Description of the Service</h2>
-  <p>The Service lets you log in with your TikTok account, upload videos, and publish them to your TikTok account or send them to your TikTok drafts, immediately or at a scheduled time, using official TikTok developer APIs.</p>
+  <p>The Service is free to use. It lets you log in with your TikTok account, connect up to {{ settings.max_accounts }} TikTok accounts, upload videos, and publish them to your TikTok account or send them to your TikTok drafts, immediately or at a scheduled time, using official TikTok developer APIs.</p>
 
   <h2>2. Eligibility and your account</h2>
   <p>You may connect only a TikTok account that you own or are authorized to manage, and you must meet TikTok's requirements for holding an account. You can revoke the Service's access at any time from your TikTok settings or by using "Delete my data" on your dashboard.</p>
@@ -20,25 +20,37 @@
   <h2>4. Your content</h2>
   <p>You are solely responsible for the content you upload and publish, including its legality and accuracy, and for having all rights needed to post it (including rights to any music or third-party material in it). The Service does not review or endorse content, and we never post anything to your account without your explicit action: you choose each video, its settings and its time.</p>
 
-  <h2>5. Acceptable use</h2>
-  <p>You agree not to use the Service to publish unlawful, infringing, misleading, harmful or spam content; to post content you do not have the right to share; to attempt to bypass TikTok's rules, posting limits or API restrictions; or to interfere with the operation or security of the Service.</p>
+  <h2>5. Content rules</h2>
+  <p>Because we store the videos you upload and the tokens that let us post for you, we hold every user to the same rules. You agree not to upload or publish through the Service:</p>
+  <ul>
+    <li>content that is illegal, or that sexualises or endangers children;</li>
+    <li>content that promotes violence, hatred, harassment or self-harm;</li>
+    <li>content that infringes copyright, trademarks or other rights of others;</li>
+    <li>spam, scams, malware, or deliberately misleading or deceptive content;</li>
+    <li>content that impersonates another person or brand, or that you do not have the right to post;</li>
+    <li>commercial content that is not disclosed as required, or anything that breaks TikTok's Community Guidelines or Terms.</li>
+  </ul>
+  <p>You also agree not to attempt to bypass TikTok's rules, posting limits or API restrictions, to connect an account you do not own or manage, or to interfere with the operation or security of the Service.</p>
 
-  <h2>6. Limits</h2>
-  <p>To keep the Service reliable we apply limits, including a maximum video size of {{ settings.max_upload_mb }} MB, at most {{ settings.max_active_posts }} scheduled posts at a time, at most {{ settings.max_posts_per_day }} posts per 24 hours and scheduling up to {{ settings.max_schedule_days }} days ahead. TikTok applies its own limits, which may change.</p>
+  <h2>6. Reports and enforcement</h2>
+  <p>Anyone can report a violation through our <a href="/report">report form</a> or by email to <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>. We aim to review each report within 3 business days. If we find a violation, we may delete the content, cancel scheduled posts, delete stored videos, and suspend or permanently close the workspace, depending on how serious or repeated the violation is. We may report illegal content to the relevant authorities and to TikTok. If your workspace is suspended, you can write to us to appeal, and we will review the decision.</p>
 
-  <h2>7. Availability and "as is"</h2>
+  <h2>7. Limits</h2>
+  <p>To keep the Service reliable we apply limits, including up to {{ settings.max_accounts }} connected accounts, a maximum video size of {{ settings.max_upload_mb }} MB, at most {{ settings.max_active_posts }} scheduled posts at a time, at most {{ settings.max_posts_per_day }} posts per account per 24 hours and scheduling up to {{ settings.max_schedule_days }} days ahead. TikTok applies its own limits, which may change.</p>
+
+  <h2>8. Availability and "as is"</h2>
   <p>The Service is provided "as is" and "as available", without warranties of any kind. We do not guarantee that it will be uninterrupted or error-free, or that every post will be published successfully or at the exact scheduled time, because publishing depends on TikTok's systems. To the fullest extent permitted by law, we are not liable for any loss or damage arising from your use of the Service.</p>
 
-  <h2>8. Suspension and termination</h2>
-  <p>We may suspend or end your access if you violate these Terms or TikTok's rules, or if required by law. You may stop using the Service and delete your data at any time. The owner may modify or discontinue the Service, or any part of it, at any time.</p>
+  <h2>9. Termination</h2>
+  <p>We may suspend or end your access as described above, or if required by law. You may stop using the Service and delete your data at any time. The owner may modify or discontinue the Service, or any part of it, at any time.</p>
 
-  <h2>9. Changes to these Terms</h2>
+  <h2>10. Changes to these Terms</h2>
   <p>These Terms may be updated from time to time. Continued use of the Service after changes means you accept the updated Terms.</p>
 
-  <h2>10. Not affiliated with TikTok</h2>
+  <h2>11. Not affiliated with TikTok</h2>
   <p>{{ app_name }} is an independent project. It is not affiliated with, endorsed by or sponsored by TikTok or ByteDance. TikTok is a trademark of its respective owner.</p>
 
-  <h2>11. Contact</h2>
+  <h2>12. Contact</h2>
   <p>For questions about these Terms, contact <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>.</p>
 </section>
 {% endblock %}

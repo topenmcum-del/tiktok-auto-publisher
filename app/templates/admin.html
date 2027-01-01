@@ -1,0 +1,62 @@
+{% extends "app_base.html" %}
+{% block title %}Moderation | {{ app_name }}{% endblock %}
+{% block page_title %}Moderation{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Abuse reports</h2>
+  {% if reports %}
+  <div class="table-wrap"><table class="posts">
+    <thead><tr><th>Received</th><th>Reason</th><th>Details</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in reports %}
+      <tr>
+        <td><time class="local-time" datetime="{{ r.created_at.isoformat() }}">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</time></td>
+        <td>{{ report_reasons.get(r.reason, r.reason) }}</td>
+        <td class="caption-cell">
+          <p>{{ r.description }}</p>
+          {% if r.reference %}<p class="hint">Reference: {{ r.reference }}</p>{% endif %}
+          <p class="hint">From: {{ r.email }}</p>
+          {% if r.resolution %}<p class="hint">Resolution: {{ r.resolution }}</p>{% endif %}
+        </td>
+        <td>
+          {% if r.status == 'open' %}
+          <span class="status status-scheduled">Open</span>
+          <form method="post" action="/admin/reports/{{ r.id }}/close" class="stack">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="text" name="resolution" placeholder="What was done?" maxlength="500">
+            <button type="submit" class="btn btn-ghost btn-small">Close report</button>
+          </form>
+          {% else %}<span class="status">Closed</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="hint">No reports.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Workspaces</h2>
+  <div class="table-wrap"><table class="posts">
+    <thead><tr><th>ID</th><th>Accounts</th><th>Posts</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{% for a in u.accounts %}{{ a.display_name or a.open_id }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ post_counts.get(u.id, 0) }}</td>
+        <td>{% if u.suspended %}<span class="status status-failed">Suspended</span>{% else %}<span class="status status-published">Active</span>{% endif %}</td>
+        <td>
+          {% if u.id != user.id %}
+          <form method="post" action="/admin/users/{{ u.id }}/{{ 'unsuspend' if u.suspended else 'suspend' }}" class="inline-form"{% if not u.suspended %} data-confirm="Suspend this workspace? Scheduled posts will be cancelled and uploaded videos deleted."{% endif %}>
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button type="submit" class="btn btn-ghost btn-small">{{ 'Restore' if u.suspended else 'Suspend' }}</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -72,10 +72,65 @@
 
   // Час у кабінеті показуємо в часовому поясі браузера
   var times = document.querySelectorAll('time.local-time');
-  for (var i = 0; i < times.length; i++) {
-    var d = new Date(times[i].getAttribute('datetime'));
-    if (!isNaN(d.getTime())) {
-      times[i].textContent = d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  Array.prototype.forEach.call(times, function (t) {
+    var d = new Date(t.getAttribute('datetime'));
+    if (isNaN(d.getTime())) return;
+    if (t.getAttribute('data-format') === 'time') {
+      t.textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    } else {
+      t.textContent = d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
     }
+  });
+
+  // «Створено 2 години тому»
+  var rtf = (typeof Intl !== 'undefined' && Intl.RelativeTimeFormat) ? new Intl.RelativeTimeFormat([], { numeric: 'auto' }) : null;
+  Array.prototype.forEach.call(document.querySelectorAll('time.rel-time'), function (t) {
+    var d = new Date(t.getAttribute('datetime'));
+    if (isNaN(d.getTime()) || !rtf) return;
+    var sec = Math.round((d.getTime() - Date.now()) / 1000), abs = Math.abs(sec);
+    if (abs < 60) t.textContent = rtf.format(sec, 'second');
+    else if (abs < 3600) t.textContent = rtf.format(Math.round(sec / 60), 'minute');
+    else if (abs < 86400) t.textContent = rtf.format(Math.round(sec / 3600), 'hour');
+    else t.textContent = rtf.format(Math.round(sec / 86400), 'day');
+  });
+
+  // Групування стрічки за днями («Today, 31 December»)
+  var feed = document.getElementById('feed');
+  if (feed) {
+    var rows = feed.querySelectorAll('.feed-row');
+    var last = '';
+    var startOfDay = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+    Array.prototype.forEach.call(rows, function (row) {
+      var d = new Date(row.getAttribute('data-at'));
+      if (isNaN(d.getTime())) return;
+      var key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+      if (key === last) return;
+      last = key;
+      var diff = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000);
+      var short = d.toLocaleDateString([], { day: 'numeric', month: 'long' });
+      var label;
+      if (diff === 0) label = 'Today, ' + short;
+      else if (diff === 1) label = 'Tomorrow, ' + short;
+      else if (diff === -1) label = 'Yesterday, ' + short;
+      else label = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) +
+        (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+      var h = document.createElement('h3');
+      h.className = 'day-head';
+      h.textContent = label;
+      feed.insertBefore(h, row);
+    });
   }
+
+  // Підтвердження небезпечних дій: <form data-confirm="...">
+  document.addEventListener('submit', function (e) {
+    var msg = e.target && e.target.getAttribute && e.target.getAttribute('data-confirm');
+    if (msg && !window.confirm(msg)) e.preventDefault();
+  });
+
+  // Закриваємо відкриті меню «⋮» при кліку поза ними
+  document.addEventListener('click', function (e) {
+    Array.prototype.forEach.call(document.querySelectorAll('details.menu[open]'), function (d) {
+      if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
 })();

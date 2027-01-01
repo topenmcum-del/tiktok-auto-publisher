@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import or_, select, update
 
-from .db import FINAL_STATUSES, Post, User
+from .db import FINAL_STATUSES, Account, Post, Upload
 from .tiktok import FRIENDLY, TikTokError
 
 log = logging.getLogger("worker")
@@ -50,21 +50,21 @@ class Worker:
         self.cleanup(now)
 
     # ---------- токени ----------
-    def access_token_for(self, s, user: User, now: datetime) -> str:
-        access = self.crypto.decrypt(user.access_token_enc)
-        if access and user.access_expires_at and user.access_expires_at - timedelta(minutes=5) > now:
+    def access_token_for(self, s, account: Account, now: datetime) -> str:
+        access = self.crypto.decrypt(account.access_token_enc)
+        if access and account.access_expires_at and account.access_expires_at - timedelta(minutes=5) > now:
             return access
-        refresh = self.crypto.decrypt(user.refresh_token_enc)
-        if not refresh or (user.refresh_expires_at and user.refresh_expires_at <= now):
+        refresh = self.crypto.decrypt(account.refresh_token_enc)
+        if not refresh or (account.refresh_expires_at and account.refresh_expires_at <= now):
             raise TikTokError("access_token_invalid")
         ts = self.tiktok.refresh(refresh)
-        user.access_token_enc = self.crypto.encrypt(ts.access_token)
+        account.access_token_enc = self.crypto.encrypt(ts.access_token)
         if ts.refresh_token:
-            user.refresh_token_enc = self.crypto.encrypt(ts.refresh_token)
-        user.access_expires_at = now + timedelta(seconds=ts.expires_in)
-        user.refresh_expires_at = now + timedelta(seconds=ts.refresh_expires_in)
+            account.refresh_token_enc = self.crypto.encrypt(ts.refresh_token)
+        account.access_expires_at = now + timedelta(seconds=ts.expires_in)
+        account.refresh_expires_at = now + timedelta(seconds=ts.refresh_expires_in)
         if ts.scope:
-            user.scopes = ts.scope
+            account.scopes = ts.scope
         s.commit()
         return ts.access_token
 
@@ -95,9 +95,11 @@ class Worker:
                 return
             post = s.get(Post, post_id)
             try:
+                if post.user.suspended:
+                    raise TikTokError("account_suspended", "This workspace is suspended. Contact support.")
                 if post.media_deleted or not os.path.exists(post.media_path):
                     raise TikTokError("media_missing", "The video file is no longer available. Please upload it again.")
-                token = self.access_token_for(s, post.user, now)
+                token = self.access_token_for(s, post.account, now)
                 url = self.media_url(post.id)
                 if post.mode == "direct":
                     info = self.tiktok.creator_info(token)
@@ -166,7 +168,7 @@ class Worker:
                 return
             post.last_polled_at = now
             try:
-                token = self.access_token_for(s, post.user, now)
+                token = self.access_token_for(s, post.account, now)
                 st = self.tiktok.fetch_status(token, post.publish_id)
             except TikTokError as exc:
                 if exc.needs_relogin:
@@ -189,7 +191,14 @@ class Worker:
     def cleanup(self, now: datetime) -> None:
         failed_cutoff = now - timedelta(hours=self.settings.failed_retention_hours)
         record_cutoff = now - timedelta(days=self.settings.record_retention_days)
+        upload_cutoff = now - timedelta(hours=6)
         with self.db.session() as s:
+            # 0) завантаження, які так і не стали постом
+            for up in s.scalars(select(Upload).where(Upload.created_at < upload_cutoff)):
+                if self.store.is_inside(up.path):
+                    self.store.delete(up.path)
+                s.delete(up)
+            s.commit()
             # 1) файли завершених постів
             for post in s.scalars(select(Post).where(Post.status.in_(FINAL_STATUSES), Post.media_deleted.is_(False))):
                 if post.status == "failed" and (post.finished_at or now) > failed_cutoff:
@@ -200,6 +209,7 @@ class Worker:
             s.commit()
             # 2) файли-сироти (без запису в базі), старші за добу
             referenced = {p for p in s.scalars(select(Post.media_path).where(Post.media_deleted.is_(False)))}
+            referenced |= {p for p in s.scalars(select(Upload.path))}
             for f in self.store.list_files():
                 age = now.timestamp() - f.stat().st_mtime
                 if str(f) not in referenced and age > 24 * 3600:

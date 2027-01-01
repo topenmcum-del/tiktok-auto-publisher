@@ -59,6 +59,8 @@
       if (k >= todayKey) {
         var add = el('a', 'cal-add', '+');
         add.href = '/compose?date=' + k;
+        add.setAttribute('data-open-composer', '');
+        add.setAttribute('data-date', k);
         add.setAttribute('aria-label', 'Schedule a post on ' + k);
         cell.appendChild(add);
       }
@@ -69,6 +71,7 @@
         var label = it.post.caption || it.post.file || '(no caption)';
         var chip = el('a', 'cal-chip s-' + it.post.status, time + ' ' + label);
         chip.href = ACTIVE[it.post.status] ? '/dashboard' : '/history';
+        if (it.post.status === 'scheduled') { chip.setAttribute('data-edit', it.post.id); chip.href = '#'; }
         chip.title = it.post.status + ': ' + label;
         cell.appendChild(chip);
       });

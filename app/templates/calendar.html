@@ -1,13 +1,9 @@
 {% extends "app_base.html" %}
+{% from "_macros.html" import page_head with context %}
 {% block title %}Calendar | {{ app_name }}{% endblock %}
-{% block page_title %}Calendar{% endblock %}
-{% block topbar_actions %}<a class="btn btn-primary btn-small" href="/compose">New post</a>{% endblock %}
+{% block page_title %}Publish{% endblock %}
 {% block content %}
-<div class="tabs" role="tablist">
-  <a href="/dashboard">Queue</a>
-  <a href="/calendar" class="active" aria-current="page">Calendar</a>
-  <a href="/history">History</a>
-</div>
+{{ page_head('queue', counts, None, 'calendar') }}
 
 <script type="application/json" id="calendar-data">{{ posts_json | tojson }}</script>
 <div class="cal-head">
@@ -17,6 +13,6 @@
   <button type="button" class="btn btn-ghost btn-small" id="calNext" aria-label="Next month">&rarr;</button>
 </div>
 <div class="cal-scroll"><div class="cal-grid" id="calGrid" role="grid" aria-label="Calendar of posts"></div></div>
-<p class="hint">Times are shown in your browser's time zone. Hover a day and click + to schedule a post for it.</p>
+<p class="hint">Times are shown in your browser's time zone. Click a scheduled post to edit it, or hover a day and click + to schedule a post for it.</p>
 {% endblock %}
 {% block scripts %}<script src="/static/calendar.js"></script>{% endblock %}

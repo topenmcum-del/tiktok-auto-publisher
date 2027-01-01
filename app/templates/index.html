@@ -1,70 +1,95 @@
 {% extends "base.html" %}
+{% block title %}{{ app_name }}: free TikTok scheduler for up to {{ settings.max_accounts }} accounts{% endblock %}
+{% block description %}{{ app_name }} is a free tool to upload a video once and post it to your TikTok accounts at the time you choose. Up to {{ settings.max_accounts }} accounts, no credit card.{% endblock %}
 {% block content %}
 <div class="hero">
   <div class="container hero-inner">
-    <span class="badge">Built on the TikTok Content Posting API</span>
-    <h1>Publish and schedule your TikTok videos</h1>
-    <p class="lead">Upload a video, choose who can see it and how people can interact with it, then post right away or schedule it for later. Everything goes through official, authorized TikTok API access.</p>
+    <span class="badge">Free · up to {{ settings.max_accounts }} TikTok accounts · no credit card</span>
+    <h1>Upload once. Post to TikTok at the right time.</h1>
+    <p class="lead">{{ app_name }} lets you prepare TikTok videos in advance, choose who can see them and how people can interact, and publish them automatically, even when you are offline.</p>
     <div class="hero-actions">
       {% if user %}
-      <a href="/compose" class="btn btn-primary">New post</a>
-      <a href="/dashboard" class="btn btn-ghost">Dashboard</a>
+      <a href="/dashboard" class="btn btn-primary">Open dashboard</a>
       {% else %}
-      <a href="/auth/tiktok/login" class="btn btn-primary">Log in with TikTok</a>
-      <a href="#features" class="btn btn-ghost">See features</a>
+      <a href="/auth/tiktok/login" class="btn btn-primary">Log in with TikTok. It's free</a>
+      <a href="#how" class="btn btn-ghost">How it works</a>
       {% endif %}
     </div>
-    {% if not settings.tiktok_audited %}
-    <p class="notice">Status: this app is pending TikTok's Content Posting API audit. Until it is approved, TikTok limits direct posts to the "Only me" privacy level.</p>
-    {% endif %}
   </div>
 </div>
 
-<div class="container section" id="features">
+<div class="container section" id="who">
   <div class="section-head">
-    <h2>Features</h2>
-    <p>You stay in control of every post.</p>
+    <h2>Who it's for</h2>
+    <p>Anyone who posts to TikTok on a schedule and doesn't want to do it by hand.</p>
   </div>
-  <div class="grid">
+  <div class="grid grid-3">
     <article class="card">
-      <div class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
-      </div>
-      <h3>Log in with TikTok</h3>
-      <p>Sign in through the official TikTok Login Kit. You approve every permission, and your TikTok password is never shared with us.</p>
+      <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+      <h3>Creators</h3>
+      <p>Batch-record videos once a week and let them go out at the times your audience is online.</p>
     </article>
     <article class="card">
-      <div class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2.5v9L17 14"/></svg>
-      </div>
-      <h3>Direct posting or drafts</h3>
-      <p>Publish straight to your profile with your chosen caption, privacy level and interaction settings, or send the video to your TikTok drafts.</p>
+      <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg></div>
+      <h3>Small businesses</h3>
+      <p>Keep your brand's TikTok active without someone watching the clock, with commercial content labelled correctly.</p>
     </article>
     <article class="card">
-      <div class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      </div>
-      <h3>Scheduling</h3>
-      <p>Pick a date and time and the video is sent to TikTok automatically, even when you are offline. Cancel any scheduled post before it goes out.</p>
-    </article>
-    <article class="card">
-      <div class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      </div>
-      <h3>Your data, your control</h3>
-      <p>Uploaded videos are deleted as soon as they are sent to TikTok. You can disconnect and erase your data at any time from the dashboard.</p>
+      <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 14c3 0 6 1.7 6 5"/></svg></div>
+      <h3>Social media managers</h3>
+      <p>Connect up to {{ settings.max_accounts }} accounts, see every scheduled post in one queue and calendar, and edit before it goes out.</p>
     </article>
   </div>
 </div>
 
 <div class="container section">
   <div class="steps">
-    <div class="section-head"><h2>How it works</h2></div>
+    <div class="section-head"><h2>The problem it solves</h2></div>
+    <ul class="plain">
+      <li><strong>Posting by hand at fixed times</strong> means being at your phone at the right minute. Here you pick the time and it posts for you.</li>
+      <li><strong>Several accounts</strong> are hard to keep track of. Here they share one queue and one calendar.</li>
+      <li><strong>Forgetting what is planned.</strong> You can see, edit, send now or delete every scheduled post until it goes out.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="container section" id="how">
+  <div class="section-head"><h2>How to get started</h2><p>It takes about two minutes.</p></div>
+  <div class="steps">
     <ol>
-      <li><strong>Connect.</strong> Log in and authorize the app with your TikTok account.</li>
-      <li><strong>Prepare.</strong> Upload your video, write a caption and review your posting options. TikTok shows which options are available for your account.</li>
-      <li><strong>Publish.</strong> Post immediately or choose a time. The app sends the video to TikTok and shows you the result.</li>
+      <li><strong>Log in with TikTok.</strong> You approve the permissions on TikTok's own page. We never see your password.</li>
+      <li><strong>Connect your accounts.</strong> Add up to {{ settings.max_accounts }} TikTok accounts from the Accounts page.</li>
+      <li><strong>Create a post.</strong> Upload the video, write the caption, choose privacy and interaction options.</li>
+      <li><strong>Post now or schedule.</strong> The app sends the video to TikTok and shows you the result.</li>
     </ol>
+  </div>
+  <p class="center">
+    {% if user %}<a class="btn btn-primary" href="/dashboard">Open dashboard</a>{% else %}<a class="btn btn-primary" href="/auth/tiktok/login">Log in with TikTok</a>{% endif %}
+  </p>
+</div>
+
+<div class="container section" id="pricing">
+  <div class="section-head"><h2>Pricing</h2></div>
+  <div class="price-card">
+    <p class="price">Free</p>
+    <p class="hint">No credit card, no trial period, no paid plans.</p>
+    <ul class="plain">
+      <li>Up to {{ settings.max_accounts }} connected TikTok accounts</li>
+      <li>Up to {{ settings.max_active_posts }} scheduled posts at a time</li>
+      <li>Up to {{ settings.max_posts_per_day }} posts per account per day, scheduled up to {{ settings.max_schedule_days }} days ahead</li>
+      <li>Videos up to {{ settings.max_upload_mb }} MB (MP4 or MOV)</li>
+    </ul>
+    {% if not settings.tiktok_audited %}
+    <p class="hint">Good to know: TikTok currently limits videos posted through this app to the “Only me” visibility level.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container section">
+  <div class="steps">
+    <div class="section-head"><h2>Your content, your responsibility</h2></div>
+    <p>We temporarily store the videos you upload and the login tokens that let us post on your behalf. Videos are deleted as soon as they are sent to TikTok, and tokens are encrypted. You can disconnect an account or delete everything at any time.</p>
+    <p>You are responsible for what you post. Content that is illegal, harmful, infringing, misleading or that breaks TikTok's rules is not allowed, and we remove it and suspend accounts that repeat it. See the <a href="/terms">Terms of Service</a>. If you see something that should not be here, <a href="/report">report it</a> and we will review it.</p>
   </div>
 </div>
 {% endblock %}

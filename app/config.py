@@ -37,6 +37,8 @@ class Settings:
     max_active_posts: int
     max_posts_per_day: int
     max_schedule_days: int
+    max_accounts: int
+    admin_open_ids: frozenset
     failed_retention_hours: int
     record_retention_days: int
     worker_enabled: bool
@@ -88,6 +90,8 @@ class Settings:
             max_active_posts=int(env.get("MAX_ACTIVE_POSTS", "20")),
             max_posts_per_day=int(env.get("MAX_POSTS_PER_DAY", "15")),
             max_schedule_days=int(env.get("MAX_SCHEDULE_DAYS", "30")),
+            max_accounts=int(env.get("MAX_ACCOUNTS", "4")),
+            admin_open_ids=frozenset(x.strip() for x in env.get("ADMIN_OPEN_IDS", "").split(",") if x.strip()),
             failed_retention_hours=int(env.get("FAILED_RETENTION_HOURS", "72")),
             record_retention_days=int(env.get("RECORD_RETENTION_DAYS", "90")),
             worker_enabled=_truthy(env.get("WORKER_ENABLED"), True),

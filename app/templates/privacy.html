@@ -4,16 +4,17 @@
 {% block content %}
 <section class="container doc">
   <h1>Privacy Policy</h1>
-  <p class="meta">Last updated: December 30, 2026</p>
+  <p class="meta">Last updated: December 31, 2026</p>
 
   <p>This Privacy Policy explains how <strong>{{ app_name }}</strong> ("the Service", "we", "us") collects, uses and protects information when you log in with TikTok and use the Service to upload, schedule and publish videos to your TikTok account through the official TikTok Content Posting API.</p>
 
   <h2>1. Information we collect</h2>
   <p>When you use the Service we may collect and store:</p>
   <ul>
-    <li><strong>TikTok account information</strong> that you authorize: your TikTok Open ID (a unique identifier of your account for this app), your display name and your profile picture URL.</li>
+    <li><strong>TikTok account information</strong> for each account you connect (up to {{ settings.max_accounts }}) and authorize: its Open ID (a unique identifier of the account for this app), display name and profile picture URL.</li>
     <li><strong>Authentication tokens</strong> (access and refresh tokens issued by TikTok). They are stored encrypted and let the Service act on your behalf only within the permissions you granted. We never receive or store your TikTok password.</li>
     <li><strong>Content you submit</strong>: the video files you upload, the captions and post settings you choose (privacy level, comment/duet/stitch options, commercial content disclosure) and the date and time you schedule.</li>
+    <li><strong>Reports you send us</strong> through the report form: your email address, the reason and your description.</li>
     <li><strong>Technical data</strong>: IP address and request logs used for security and abuse prevention, and a session cookie that keeps you logged in.</li>
   </ul>
 
@@ -23,7 +24,7 @@
     <li>To show your TikTok posting options (such as the privacy levels available to your account) and to publish or send your videos to TikTok at your request, immediately or at the time you scheduled.</li>
     <li>To show you the status of your posts and to protect the Service from abuse.</li>
   </ul>
-  <p>We do not use your information for advertising, profiling or any unrelated purpose, and we do not use your videos for any purpose other than sending them to TikTok at your request.</p>
+  <p>We do not use your information for advertising, profiling or any unrelated purpose, and we do not use your videos for any purpose other than sending them to TikTok at your request. If a report or a security concern requires it, an administrator may view reported content and account details to enforce our <a href="/terms">Terms of Service</a>.</p>
 
   <h2>3. Sharing</h2>
   <p>We do not sell, rent or trade personal information. We share information only with:</p>
@@ -38,6 +39,7 @@
     <li><strong>Videos</strong> are deleted from our servers as soon as a post has been sent to TikTok, published, or cancelled. If a post fails, the file is kept for up to {{ settings.failed_retention_hours }} hours so you can see what happened, and is then deleted. Files that are not attached to any post are removed within about a day.</li>
     <li><strong>Post records</strong> (caption, settings, status; without the video) are kept for up to {{ settings.record_retention_days }} days after the post is finished, then deleted.</li>
     <li><strong>Account data and tokens</strong> are kept until you delete your data or disconnect, or until the authorization expires and you do not log in again.</li>
+    <li><strong>Abuse reports</strong> are kept for up to 12 months after they are closed so that we can handle repeated violations and appeals.</li>
     <li><strong>Server logs</strong> are kept for a short period for security purposes.</li>
   </ul>
 
@@ -45,6 +47,7 @@
   <p>You can, at any time:</p>
   <ul>
     <li>use <strong>"Delete my data"</strong> on your dashboard. It revokes the Service's access to your TikTok account and erases your account data, tokens, post records and any stored videos;</li>
+    <li>disconnect a single TikTok account, which deletes its posts and videos, or delete everything at once;</li>
     <li>cancel a scheduled post, which deletes its video immediately;</li>
     <li>revoke the Service's access in TikTok under the settings for connected apps and permissions;</li>
     <li>request access to, correction or removal of your data by emailing <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>.</li>

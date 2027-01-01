@@ -1,21 +1,45 @@
 {% extends "app_base.html" %}
-{% block title %}Account | {{ app_name }}{% endblock %}
-{% block page_title %}Account{% endblock %}
+{% block title %}Accounts | {{ app_name }}{% endblock %}
+{% block page_title %}Accounts{% endblock %}
 {% block content %}
 <div class="settings-grid">
   <section class="panel">
-    <h2>Connected TikTok account</h2>
-    <dl class="kv">
-      <dt>Name</dt><dd>{{ user.display_name or 'TikTok user' }}</dd>
-      <dt>Permissions</dt><dd>{{ user.scopes.replace(',', ', ') if user.scopes else 'None granted' }}</dd>
-      <dt>Connected since</dt><dd><time class="local-time" datetime="{{ user.created_at.isoformat() }}">{{ user.created_at.strftime('%Y-%m-%d') }}</time></dd>
-    </dl>
-    <p class="hint">You can also revoke access any time in TikTok, under the settings for connected apps and permissions. <a href="/auth/tiktok/login">Log in again</a> to grant missing permissions.</p>
+    <div class="row-between">
+      <h2>Connected TikTok accounts</h2>
+      <span class="hint">{{ accounts|length }} of {{ settings.max_accounts }} connected</span>
+    </div>
+    <div class="meter-bars wide">{% for i in range(settings.max_accounts) %}<span class="{{ 'on' if i < accounts|length else '' }}"></span>{% endfor %}</div>
+
+    <ul class="acct-list">
+      {% for a in accounts %}
+      <li class="acct-row">
+        {% if a.avatar_url %}<img class="avatar" src="{{ a.avatar_url }}" alt="" width="40" height="40" referrerpolicy="no-referrer" data-initial="{{ (a.display_name or 'T')[:1]|upper }}">{% else %}<span class="avatar avatar-fallback" aria-hidden="true">{{ (a.display_name or 'T')[:1]|upper }}</span>{% endif %}
+        <div class="acct-info">
+          <strong>{{ a.display_name or 'TikTok account' }}</strong>
+          <span class="hint">{{ a.scopes.replace(',', ', ') if a.scopes else 'No permissions granted' }}</span>
+          <span class="hint">ID: {{ a.open_id }}</span>
+        </div>
+        {% if accounts|length > 1 %}
+        <form method="post" action="/accounts/{{ a.id }}/disconnect" data-confirm="Disconnect this account? Its scheduled posts and videos will be deleted.">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button type="submit" class="btn btn-ghost btn-small">Disconnect</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% if accounts|length < settings.max_accounts %}
+    <a class="btn btn-primary" href="/auth/tiktok/connect">Connect another TikTok account</a>
+    <p class="hint">TikTok signs you in with the account that is currently logged in to TikTok in this browser. To add a different one, switch accounts on TikTok's page, or log out of TikTok first.</p>
+    {% else %}
+    <p class="hint">You have connected the maximum number of accounts. Disconnect one to add another.</p>
+    {% endif %}
   </section>
 
   <section class="panel danger-zone">
-    <h2>Disconnect and delete my data</h2>
-    <p>This revokes the app's access to your TikTok account and permanently deletes your profile data, saved tokens, post records and any videos still stored here. It cannot be undone.</p>
+    <h2>Delete all my data</h2>
+    <p>This revokes the app's access to all your connected TikTok accounts and permanently deletes your profile data, saved tokens, post records and any videos still stored here. It cannot be undone.</p>
     <form method="post" action="/account/delete">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <label class="choice"><input type="checkbox" name="confirm" value="yes"> <span>I understand this cannot be undone.</span></label>
